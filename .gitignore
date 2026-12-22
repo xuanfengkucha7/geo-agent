@@ -11,3 +11,8 @@ wheels/
 
 # Secrets: never commit API keys
 .env
+
+# OSMnx HTTP cache & temporary DB lock files
+data/.osmnx_cache/
+data/*.wal
+data/*.tmp
