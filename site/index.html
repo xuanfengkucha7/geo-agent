@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geo-Agent — 自然语言驱动的 GIS 空间分析智能体</title>
+  <meta name="description" content="Geo-Agent 是一个结合大模型 Function Calling、DuckDB Spatial（UTM 49N）与交互式地图可视化的开源 GIS 空间分析智能体。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 顶部产品导航栏 -->
+  <header class="topbar" id="top">
+    <div class="topbar__inner">
+      <a href="#top" class="logo">
+        <span class="logo__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#22D3EE" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+            <circle cx="12" cy="12" r="4.5" stroke="#10B981" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="1.8" fill="#F59E0B"/>
+          </svg>
+        </span>
+        <span class="logo__text">Geo-Agent</span>
+        <span class="logo__ver mono">v1.0</span>
+      </a>
+
+      <nav class="nav" aria-label="产品导航">
+        <a href="#workbench">交互工作台</a>
+        <a href="#tools">7 大空间工具</a>
+        <a href="#architecture">核心架构</a>
+        <a href="#benchmark">评测实录</a>
+        <a href="#quickstart">快速部署</a>
+      </nav>
+
+      <div class="topbar__right">
+        <span class="crs-chip mono">
+          <i class="live-dot"></i>
+          CHANGSHA · EPSG:32649
+        </span>
+        <a href="https://github.com/xuanfengkucha7/geo-agent" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 全屏空间背景 HERO -->
+    <section class="hero">
+      <canvas id="hero-canvas" class="hero__bg-canvas" aria-hidden="true"></canvas>
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="container hero__inner">
+        <div class="hero__badge mono">
+          <span class="live-dot"></span>
+          <span>OPEN-SOURCE SPATIAL AI AGENT · DUCKDB SPATIAL × FUNCTION CALLING</span>
+        </div>
+
+        <h1 class="hero__title">
+          用自然语言，<br />
+          直接对话<span class="accent-gradient">城市地理空间</span>
+        </h1>
+
+        <p class="hero__sub">
+          告别繁琐的桌面端 GIS 图层导入、缓冲区点击与属性表筛选。输入一句中文问题，<strong>Geo-Agent</strong> 自动拆解空间意图、在 <code>EPSG:32649 (UTM 49N)</code> 投影坐标系下执行受控空间 SQL，并将精确结果实时渲染到交互式地图上。
+        </p>
+
+        <div class="hero__actions">
+          <a href="#workbench" class="btn btn--primary">
+            <span>进入在线空间工作台</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#quickstart" class="btn btn--glass">
+            <span>3 步本地运行</span>
+          </a>
+          <a href="https://github.com/xuanfengkucha7/geo-agent" target="_blank" rel="noopener noreferrer" class="btn btn--glass">
+            <span>查看开源代码 ↗</span>
+          </a>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi__num mono">6 区</div>
+            <div class="kpi__label">长沙主城真实行政边界</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__num mono">1,378</div>
+            <div class="kpi__label">清洗入库的真实 OSM 要素</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__num mono">7 Tools</div>
+            <div class="kpi__label">只读参数化空间 SQL 工具</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__num mono">6 / 6</div>
+            <div class="kpi__label">端到端评测含防幻觉通过</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 核心交互式 WEBGIS 工作台 -->
+    <section class="section" id="workbench">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker mono">01 // INTERACTIVE SPATIAL WORKBENCH</div>
+          <h2 class="section-title">像真实 GIS 软件一样，现场体验 6 组长沙空间查询</h2>
+          <p class="section-desc">
+            下方工作台加载了直接从 <code>data/changsha.duckdb</code> 导出的真实长沙六区边界与空间计算结果。支持切换 6 个评测场景、查看 Agent 底层空间 SQL、以及在右侧画布<strong>滚轮缩放、拖拽平移、开关图层、悬停查看 POI 距离</strong>。
+          </p>
+        </div>
+
+        <div class="workbench">
+          <!-- 窗口顶栏 -->
+          <div class="workbench__chrome mono">
+            <div class="chrome-dots"><i></i><i></i><i></i></div>
+            <div class="chrome-title">geo-agent://changsha.duckdb — Spatial Intelligence Workbench</div>
+            <div class="chrome-meta">
+              <span id="wb-model">gemini-3.5-flash-lite / deepseek-chat</span>
+              <span class="chrome-sep">|</span>
+              <span id="wb-latency" class="chrome-ok">18 ms</span>
+            </div>
+          </div>
+
+          <!-- 场景快捷芯片栏 -->
+          <div class="workbench__scenarios" id="wb-scenarios" role="tablist" aria-label="空间查询场景切换">
+            <!-- workbench.js 动态生成 6 个场景按钮 -->
+          </div>
+
+          <!-- 主体：左对话与 SQL Trace，右交互矢量画布 -->
+          <div class="workbench__body">
+            <div class="wb-chat">
+              <div class="wb-msg wb-msg--user">
+                <div class="wb-msg__role mono">USER QUERY</div>
+                <div class="wb-msg__text" id="wb-user-prompt"></div>
+              </div>
+
+              <div class="wb-trace">
+                <div class="wb-trace__head mono">
+                  <span>🔧 FUNCTION CALL & SPATIAL SQL</span>
+                  <span id="wb-tool-name" class="wb-trace__fn"></span>
+                </div>
+                <pre class="wb-trace__sql mono" id="wb-sql"></pre>
+                <div class="wb-trace__args mono" id="wb-args"></div>
+              </div>
+
+              <div class="wb-msg wb-msg--agent">
+                <div class="wb-msg__role mono">GEO-AGENT RESPONSE</div>
+                <div class="wb-msg__text" id="wb-agent-answer"></div>
+              </div>
+            </div>
+
+            <div class="wb-map-wrap">
+              <!-- 图层开关与视野控制悬浮条 -->
+              <div class="map-toolbar mono">
+                <label class="layer-toggle"><input type="checkbox" id="toggle-districts" checked /> 行政区</label>
+                <label class="layer-toggle"><input type="checkbox" id="toggle-buffers" checked /> 缓冲区/连线</label>
+                <label class="layer-toggle"><input type="checkbox" id="toggle-pois" checked /> POI 点位</label>
+                <button type="button" class="tool-btn" id="btn-zoom-in" title="放大">+</button>
+                <button type="button" class="tool-btn" id="btn-zoom-out" title="缩小">−</button>
+                <button type="button" class="tool-btn" id="btn-reset-view" title="重置视野">重置</button>
+              </div>
+
+              <canvas id="workbench-canvas" aria-label="长沙交互式空间分析矢量画布"></canvas>
+
+              <div class="map-tip mono" id="wb-tooltip" hidden></div>
+
+              <div class="map-statusbar mono">
+                <span id="wb-cursor-coord">28.1944°N · 112.9766°E</span>
+                <span>滚轮缩放 · 拖拽平移 · 悬停查看要素</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 7 大受控空间工具矩阵 -->
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker mono">02 // CONTROLLED GIS TOOLKIT</div>
+          <h2 class="section-title">7 个面向大模型的受控空间分析工具</h2>
+          <p class="section-desc">
+            不放任大模型自由拼凑高风险 SQL，而是将高频 GIS 空间分析抽象为强类型、带清晰 Docstring 的标准工具函数，由大模型自主决策调用顺序。
+          </p>
+        </div>
+
+        <div class="tools-grid" id="tools-grid">
+          <!-- main.js 动态渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 核心工程架构亮点 -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker mono">03 // SYSTEM ARCHITECTURE</div>
+          <h2 class="section-title">为什么 Geo-Agent 不会产生“空间幻觉”？</h2>
+          <p class="section-desc">
+            从坐标系投影、上下文载荷分离到双模型适配，每一处设计都面向真实 GIS 工程规范。
+          </p>
+        </div>
+
+        <div class="arch-flow mono">
+          <div class="arch-node">
+            <span class="arch-node__tag">INPUT</span>
+            <strong>自然语言问题</strong>
+            <small>中文地名 / 距离 / 叠加条件</small>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node arch-node--accent">
+            <span class="arch-node__tag">BRAIN</span>
+            <strong>Gemini / DeepSeek</strong>
+            <small>意图解析 · Function Calling</small>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node">
+            <span class="arch-node__tag">ENGINE</span>
+            <strong>DuckDB Spatial</strong>
+            <small>只读 · UTM 49N 空间 SQL</small>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node arch-node--emerald">
+            <span class="arch-node__tag">SPLIT OUTPUT</span>
+            <strong>摘要给 LLM · 几何给地图</strong>
+            <small>Payload Separation 载荷分离</small>
+          </div>
+        </div>
+
+        <div class="arch-grid" id="arch-grid">
+          <!-- main.js 动态渲染 4 大亮点 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 端到端评测实录 -->
+    <section class="section" id="benchmark">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker mono">04 // EVALUATION BENCHMARK</div>
+          <h2 class="section-title">端到端自动化评测实录（6 / 6 PASS）</h2>
+          <p class="section-desc">
+            基于仓库内 <code>scripts/eval_agent.py</code> 实测结果，覆盖叠加分析、缓冲区、分区密度、最近邻、测距以及“非空间闲聊零误调”边界控制。
+          </p>
+        </div>
+
+        <div class="bench-table-wrap">
+          <table class="bench-table">
+            <thead>
+              <tr class="mono">
+                <th>#</th>
+                <th>测试提问</th>
+                <th>命中工具（Function Calling）</th>
+                <th>生成地图图层</th>
+                <th>评测状态</th>
+              </tr>
+            </thead>
+            <tbody id="bench-tbody">
+              <!-- main.js 动态渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 3 步快速本地运行 -->
+    <section class="section section--last" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker mono">05 // QUICK START</div>
+          <h2 class="section-title">3 步在本地启动完整实时对话版</h2>
+          <p class="section-desc">
+            仓库已内置 1.01 MB 的长沙空间数据库（<code>data/changsha.duckdb</code>），克隆即可运行，无需安装 PostgreSQL 服务端。
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-card__head mono">
+              <span>STEP 01 // CLONE</span>
+              <button type="button" class="copy-btn" data-copy="git clone https://github.com/xuanfengkucha7/geo-agent.git && cd geo-agent">复制</button>
+            </div>
+            <pre class="step-card__code mono">git clone https://github.com/xuanfengkucha7/geo-agent.git
+cd geo-agent</pre>
+          </div>
+
+          <div class="step-card">
+            <div class="step-card__head mono">
+              <span>STEP 02 // CONFIG .ENV</span>
+              <button type="button" class="copy-btn" data-copy="cp .env.example .env">复制</button>
+            </div>
+            <pre class="step-card__code mono">cp .env.example .env
+# 填入 GEMINI_API_KEY 或切换 LLM_PROVIDER=openai</pre>
+          </div>
+
+          <div class="step-card">
+            <div class="step-card__head mono">
+              <span>STEP 03 // LAUNCH WEB APP</span>
+              <button type="button" class="copy-btn" data-copy="uv run streamlit run app.py">复制</button>
+            </div>
+            <pre class="step-card__code mono">uv run streamlit run app.py
+# 或运行评测：uv run python scripts/eval_agent.py</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner mono">
+      <span>GEO-AGENT · OPEN-SOURCE SPATIAL INTELLIGENCE</span>
+      <div class="footer__links">
+        <a href="https://github.com/xuanfengkucha7/geo-agent" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        <a href="https://github.com/xuanfengkucha7/geo-agent/blob/main/docs/LEARNING_GUIDE.md" target="_blank" rel="noopener noreferrer">架构与原理手册 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast mono" id="toast" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
