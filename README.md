@@ -3,6 +3,8 @@
 一个结合 **大模型 Function Calling（AI Agent）**、**DuckDB Spatial 空间 SQL** 与 **交互式地图可视化** 的 GIS + AI 实践项目，以 **长沙市主城六区真实 OpenStreetMap 空间数据** 为演示场景。
 
 > 💬 用自然语言提问（例如“岳麓区离地铁站 500 米以内有哪些学校？”），Agent 自动拆解意图、调用投影坐标系下的空间 SQL 工具计算精确结果，并同步在网页地图上高亮展示。
+>
+> 🌐 **在线产品展示官网（含 6 场景交互式长沙空间工作台）**：https://xuanfengkucha7.github.io/geo-agent/
 
 ---
 
